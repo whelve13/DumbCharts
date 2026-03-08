@@ -1,0 +1,30 @@
+digraph main {
+	graph [bgcolor=transparent dpi=96 forcelabels=true nodesep=0.8 ranksep=0.8 splines=ortho]
+	node [fillcolor=white fontname=Helvetica fontsize=10 margin="0.1,0.05" style=filled]
+	edge [fontname=Helvetica fontsize=9]
+	n1 [label="Start main" shape=oval]
+	n2 [label="End main" shape=oval]
+	n3 [label="return 0" shape=box]
+	n4 [label="helper(10)" shape=box]
+	n5 [label="i < n" shape=diamond]
+	n6 [label="i++" shape=box]
+	n7 [label="arr[i] == 90" shape=diamond]
+	n8 [label=break shape=box]
+	n9 [label="int i = 0" shape=box]
+	n10 [label="radix_sort(arr, n)" shape=box]
+	n11 [label="int n = (sizeof(arr)) / (sizeof(arr[0]))" shape=box]
+	n12 [label="int arr[] = {170, 45, 75, 90, 802, 24, 2, 66}" shape=box]
+	n3 -> n2
+	n4 -> n3
+	n6 -> n5
+	n8 -> n4
+	n7 -> n8 [tailport=sw xlabel=<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="2" BGCOLOR="white"><TR><TD>True</TD></TR></TABLE>>]
+	n7 -> n6 [tailport=se xlabel=<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="2" BGCOLOR="white"><TR><TD>False</TD></TR></TABLE>>]
+	n5 -> n7 [tailport=sw xlabel=<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="2" BGCOLOR="white"><TR><TD>True</TD></TR></TABLE>>]
+	n5 -> n4 [tailport=se xlabel=<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="2" BGCOLOR="white"><TR><TD>False</TD></TR></TABLE>>]
+	n9 -> n5
+	n10 -> n9
+	n11 -> n10
+	n12 -> n11
+	n1 -> n12
+}

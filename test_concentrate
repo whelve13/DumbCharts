@@ -1,0 +1,8 @@
+digraph {
+	concentrate=true splines=ortho
+	A
+	B
+	C
+	A -> C
+	B -> C
+}
