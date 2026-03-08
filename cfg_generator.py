@@ -43,12 +43,49 @@ class CFGBuilder:
         except Exception:
             return str(type(node).__name__)
 
+    def is_simple_stmt(self, stmt):
+        if stmt is None:
+            return False
+        ctrl_flow = (c_ast.If, c_ast.For, c_ast.While, c_ast.DoWhile, c_ast.Switch, 
+                     c_ast.Break, c_ast.Continue, c_ast.Return, c_ast.Case, c_ast.Default, 
+                     c_ast.Compound, getattr(c_ast, "Label", None), getattr(c_ast, "Goto", None), c_ast.EmptyStatement)
+        # Filter None from ctrl_flow (in case pycparser version differs)
+        ctrl_flow = tuple(c for c in ctrl_flow if c is not None)
+        return not isinstance(stmt, ctrl_flow)
+
     def build_block(self, items, next_node_id, loop_ctx):
-        curr_next = next_node_id
         if not items:
-            return curr_next
-        for item in reversed(items):
-            curr_next = self.build_stmt(item, curr_next, loop_ctx)
+            return next_node_id
+            
+        groups = []
+        current_group = []
+        for item in items:
+            if self.is_simple_stmt(item):
+                current_group.append(item)
+            else:
+                if current_group:
+                    groups.append(current_group)
+                    current_group = []
+                groups.append(item)
+        if current_group:
+            groups.append(current_group)
+            
+        curr_next = next_node_id
+        for group in reversed(groups):
+            if isinstance(group, list):
+                texts = []
+                for stmt in group:
+                    text = self.get_text(stmt).strip()
+                    if text:
+                        texts.append(text)
+                if texts:
+                    label = "\\n".join(texts)
+                    node_id = self.new_node(label, "box")
+                    self.add_edge(node_id, curr_next)
+                    curr_next = node_id
+            else:
+                curr_next = self.build_stmt(group, curr_next, loop_ctx)
+                
         return curr_next
 
     def build_stmt(self, stmt, next_node_id, loop_ctx):
@@ -198,17 +235,18 @@ def render_cfg(nodes, edges, func_name):
         'dpi': '96',
         'nodesep': '0.8',
         'ranksep': '0.8',
-        'forcelabels': 'true'
+        'forcelabels': 'true',
+        'outputorder': 'edgesfirst'
     }
     node_attr = {
-        'fontname': 'Helvetica',
+        'fontname': 'Helvetica-Bold',
         'fontsize': '10',
         'margin': '0.1,0.05',
         'style': 'filled',
         'fillcolor': 'white'
     }
     edge_attr = {
-        'fontname': 'Helvetica',
+        'fontname': 'Helvetica-Bold',
         'fontsize': '9',
     }
     
@@ -226,7 +264,7 @@ def render_cfg(nodes, edges, func_name):
     for src, dst, label in edges:
         kwargs = {}
         if label:
-            kwargs["xlabel"] = f'<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="2" BGCOLOR="white"><TR><TD>{label}</TD></TR></TABLE>>'
+            kwargs["xlabel"] = f'<<TABLE BORDER="0" CELLBORDER="0" CELLPADDING="2" BGCOLOR="white"><TR><TD><b>{label}</b></TD></TR></TABLE>>'
             if label == "True":
                 kwargs["tailport"] = "sw"
             elif label == "False":
